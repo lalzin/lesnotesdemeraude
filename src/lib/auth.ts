@@ -16,17 +16,16 @@ export async function utilisateur(): Promise<Utilisateur | null> {
   } = await supabase.auth.getUser();
   if (!user?.email) return null;
 
-  const { data: profil } = await db()
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-  let admin = profil?.role === "admin";
-  if (!admin && ADMIN_EMAILS.includes(user.email.toLowerCase())) {
-    await db().from("profiles").upsert({ id: user.id, role: "admin" });
-    admin = true;
-  }
-  return { id: user.id, email: user.email, admin };
+  return { id: user.id, email: user.email, admin: await estAdmin(user.id, user.email) };
+}
+
+/** Rôle administrateur ; promeut au passage les adresses de ADMIN_EMAILS. */
+export async function estAdmin(id: string, email: string): Promise<boolean> {
+  const { data: profil } = await db().from("profiles").select("role").eq("id", id).maybeSingle();
+  if (profil?.role === "admin") return true;
+  if (!ADMIN_EMAILS.includes(email.toLowerCase())) return false;
+  await db().from("profiles").upsert({ id, role: "admin" });
+  return true;
 }
 
 /** Famille du compte connecté ; la crée si elle n'existe pas encore. */

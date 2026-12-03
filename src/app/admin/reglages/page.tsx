@@ -10,7 +10,8 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const { data: profils } = await db().from("profiles").select("id").eq("role", "admin");
   const ids = (profils ?? []).map((p) => p.id);
-  const { data: comptes } = ids.length ? await db().from("families").select("email, prenom, nom").in("user_id", ids) : { data: [] };
+  const { data: liste } = await db().auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const comptes = (liste?.users ?? []).filter((u) => ids.includes(u.id) && u.email).map((u) => ({ email: u.email! }));
   const SERVICES = [
     { nom: "Paiement par carte (Stripe)", ok: stripeConfigure() },
     { nom: "Confirmation des paiements (webhook Stripe)", ok: Boolean(STRIPE_WEBHOOK_SECRET) },
@@ -26,9 +27,9 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
         <div className="carte">
           <h2 className="text-2xl">Administrateurs</h2>
           <ul className="mt-3 divide-y divide-brume">
-            {(comptes ?? []).map((c) => (
+            {comptes.map((c) => (
               <li key={c.email} className="flex items-center justify-between gap-3 py-2.5">
-                <span>{[c.prenom, c.nom].filter(Boolean).join(" ")} <span className="text-galet">{c.email}</span></span>
+                <span>{c.email}</span>
                 <form action={changerRole}><input type="hidden" name="email" value={c.email} /><input type="hidden" name="role" value="famille" /><button className="lien text-sm">Retirer les droits</button></form>
               </li>
             ))}

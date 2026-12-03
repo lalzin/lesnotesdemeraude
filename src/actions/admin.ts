@@ -163,11 +163,13 @@ export async function changerRole(formData: FormData) {
   const admin = await exigerAdmin();
   const email = txt(formData, "email").toLowerCase();
   const role = formData.get("role") === "admin" ? "admin" : "famille";
-  const { data: f } = await db().from("families").select("user_id").eq("email", email).maybeSingle();
-  if (!f) q("/admin/reglages", "erreur", "Aucun compte avec cette adresse. La personne doit d'abord créer son compte sur le site.");
-  if (f!.user_id === admin.id && role !== "admin")
+  // On cherche dans les comptes de connexion : un administrateur n'a pas forcément de famille.
+  const { data: liste } = await db().auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const compte = liste?.users.find((u) => u.email?.toLowerCase() === email);
+  if (!compte) q("/admin/reglages", "erreur", "Aucun compte avec cette adresse. La personne doit d'abord créer son compte sur le site.");
+  if (compte!.id === admin.id && role !== "admin")
     q("/admin/reglages", "erreur", "Vous ne pouvez pas retirer vos propres droits.");
-  await db().from("profiles").upsert({ id: f!.user_id, role });
+  await db().from("profiles").upsert({ id: compte!.id, role });
   revalidatePath("/admin/reglages");
   q("/admin/reglages", "ok", role === "admin" ? `${email} est maintenant administrateur.` : `${email} n'est plus administrateur.`);
 }

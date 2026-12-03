@@ -32,6 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex items-center gap-4 text-base">
             <span className="hidden md:inline">{admin.email}</span>
             <Link href="/" className="underline underline-offset-4">Voir le site</Link>
+            <Link href="/espace" className="underline underline-offset-4">Mon espace famille</Link>
             <form action={seDeconnecter}><button className="btn btn-clair btn-petit">Se déconnecter</button></form>
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { estAdmin } from "@/lib/auth";
 import { SITE_URL, supabaseConfigure } from "@/lib/config";
 import { envoyer } from "@/lib/mail/send";
 import { courriels } from "@/lib/mail/templates";
@@ -64,7 +65,7 @@ export async function confirmerJeton(formData: FormData) {
   if (!supabaseConfigure() || !jeton || !["signup", "magiclink", "recovery"].includes(type))
     q("/connexion", "erreur", "Ce lien n'est pas valide.");
   const supabase = await clientSession();
-  const { error } = await supabase.auth.verifyOtp({
+  const { data, error } = await supabase.auth.verifyOtp({
     token_hash: jeton,
     type: type as "signup" | "magiclink" | "recovery",
   });
@@ -74,6 +75,8 @@ export async function confirmerJeton(formData: FormData) {
       "erreur",
       "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau."
     );
+  if (type !== "recovery" && data.user?.email && (await estAdmin(data.user.id, data.user.email)))
+    redirect("/admin");
   redirect(type === "recovery" ? "/reinitialiser" : "/espace?ok=" + encodeURIComponent("Votre compte est activé. Complétez les informations de votre famille."));
 }
 
@@ -82,7 +85,7 @@ export async function seConnecter(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const suite = cheminSur(formData.get("suite"));
   const supabase = await clientSession();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password: String(formData.get("mot_de_passe") ?? ""),
   });
@@ -91,6 +94,8 @@ export async function seConnecter(formData: FormData) {
       redirect(`/connexion?nonactive=${encodeURIComponent(email)}`);
     q("/connexion", "erreur", "Adresse e-mail ou mot de passe incorrect.");
   }
+  // Un administrateur arrive dans l'administration : il n'a pas besoin de famille.
+  if (suite === "/espace" && data.user && (await estAdmin(data.user.id, email))) redirect("/admin");
   redirect(suite);
 }
 
@@ -121,5 +126,8 @@ export async function changerMotDePasse(formData: FormData) {
   const supabase = await clientSession();
   const { error } = await supabase.auth.updateUser({ password: motDePasse });
   if (error) q("/mot-de-passe-oublie", "erreur", "Votre session a expiré. Demandez un nouveau lien.");
+  const { data } = await supabase.auth.getUser();
+  if (data.user?.email && (await estAdmin(data.user.id, data.user.email)))
+    q("/admin", "ok", "Votre mot de passe est changé.");
   q("/espace", "ok", "Votre mot de passe est changé.");
 }
