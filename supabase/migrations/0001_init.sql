@@ -238,3 +238,13 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('justificatifs', 'justificatifs', false, 4194304,
   array['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic'])
 on conflict (id) do nothing;
+
+-- ------------------------------------------------------------------- droits
+-- Les projets Supabase récents ne donnent plus de droits automatiques sur les
+-- tables créées par SQL : sans ces lignes, « permission denied for table ».
+grant usage on schema public to service_role, authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant select on all tables in schema public to authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
