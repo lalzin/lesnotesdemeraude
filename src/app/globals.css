@@ -1,26 +1,220 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Les Notes d'Émeraude — le bleu du logo d'origine et la portée musicale. */
+@theme {
+  --font-display: var(--font-gloock), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+
+  --color-bleu: #3e86cd; /* le bleu du logo et du site d'origine */
+  --color-bleu-fonce: #2b68a6; /* boutons, liens, texte : lisible sur blanc */
+  --color-nuit: #173d66; /* pied de page, titres */
+  --color-ciel: #a4cae6; /* bleu clair du site d'origine */
+  --color-ecume: #f2f7fc; /* fond de page */
+  --color-brume: #d3e3f3; /* filets, bordures */
+  --color-encre: #14233a;
+  --color-galet: #4d5d73; /* texte secondaire */
+  --color-bouee: #f6c453; /* appels à l'action */
+  --color-bouee-2: #eeb230;
+  --color-alerte: #b3261e;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ecume);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-bouee-2);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .conteneur {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.7rem 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-bouee {
+    background: var(--color-bouee);
+    color: var(--color-encre);
+  }
+  .btn-bouee:hover {
+    background: var(--color-bouee-2);
+  }
+  .btn-bleu {
+    background: var(--color-bleu-fonce);
+    color: white;
+  }
+  .btn-bleu:hover {
+    background: var(--color-nuit);
+  }
+  .btn-contour {
+    border: 1.5px solid var(--color-bleu-fonce);
+    color: var(--color-bleu-fonce);
+  }
+  .btn-contour:hover {
+    background: var(--color-bleu-fonce);
+    color: white;
+  }
+  .btn-clair {
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    color: white;
+  }
+  .btn-clair:hover {
+    background: white;
+    color: var(--color-nuit);
+  }
+  .btn-petit {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+  }
+  .lien {
+    color: var(--color-bleu-fonce);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  .lien:hover {
+    color: var(--color-bleu-fonce);
+  }
+  .carte {
+    background: white;
+    border: 1px solid var(--color-brume);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+  .champ {
+    display: block;
+    width: 100%;
+    border: 1.5px solid var(--color-brume);
+    border-radius: 0.6rem;
+    background: white;
+    padding: 0.6rem 0.8rem;
+    font-size: 1rem;
+    color: var(--color-encre);
+  }
+  .champ:focus {
+    outline: none;
+    border-color: var(--color-bleu-fonce);
+    box-shadow: 0 0 0 3px rgb(62 134 205 / 0.25);
+  }
+  .etiquette {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .aide {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+    color: var(--color-galet);
+  }
+  .tableau {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.975rem;
+  }
+  .tableau th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-galet);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1.5px solid var(--color-brume);
+    white-space: nowrap;
+  }
+  .tableau td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--color-brume);
+    vertical-align: top;
+  }
+  .tableau tr:last-child td {
+    border-bottom: 0;
+  }
+  .pastille {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pastille-ok {
+    background: #d9f2e6;
+    color: #0c5c47;
+  }
+  .pastille-attente {
+    background: #fdf0c8;
+    color: #6b4a00;
+  }
+  .pastille-non {
+    background: #fbdedb;
+    color: #8a1c15;
+  }
+  .pastille-neutre {
+    background: var(--color-ecume);
+    color: var(--color-galet);
+  }
+}
+
+/* Les notes de la portée d'accueil se posent une à une, une seule fois. */
+@keyframes poser {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.note-portee {
+  animation: poser 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-portee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
